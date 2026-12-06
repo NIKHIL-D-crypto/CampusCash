@@ -1,4 +1,4 @@
-CampusCash (v4.5.0) - Mulberry Noir x Saffron redesign, motion, line icons + plain copy
+CampusCash (v4.5.2) - Mulberry Noir x Saffron redesign, motion, line icons + plain copy
 =====================================================================================
 
 HOW TO USE

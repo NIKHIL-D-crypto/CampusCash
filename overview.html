@@ -1188,9 +1188,13 @@ body::before {
   }
 }
 /* ---- photo backgrounds: sky photo for light, night-garden photo for dark (scrim keeps text readable) ---- */
-body::before{background:linear-gradient(rgba(255,252,247,.36),rgba(255,252,247,.36)),url(bg-light.jpg) center 72%/cover no-repeat}
-:root[data-theme="dark"] body::before{background:linear-gradient(rgba(8,5,10,.52),rgba(8,5,10,.52)),url(bg-dark.jpg) center 55%/cover no-repeat}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body::before{background:linear-gradient(rgba(8,5,10,.52),rgba(8,5,10,.52)),url(bg-dark.jpg) center 55%/cover no-repeat}}
+/* No jump on scroll reversal: phone browsers resize a fixed inset:0 layer when the address bar slides in/out, which re-crops the photo.
+   A fixed height (the large viewport) keeps the crop still; its own GPU layer keeps scrolling smooth. */
+body::before{bottom:auto;height:100vh;height:100lvh;transform:translateZ(0);will-change:transform}
+.tint{bottom:auto;height:100vh;height:100lvh}
+body::before{background:linear-gradient(rgba(255,252,247,.36),rgba(255,252,247,.36)),url(bg-light.webp) center 72%/cover no-repeat}
+:root[data-theme="dark"] body::before{background:linear-gradient(rgba(8,5,10,.52),rgba(8,5,10,.52)),url(bg-dark.webp) center 55%/cover no-repeat}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body::before{background:linear-gradient(rgba(8,5,10,.52),rgba(8,5,10,.52)),url(bg-dark.webp) center 55%/cover no-repeat}}
 .bg { display:none; }
 /* overview story tints, recoloured to the palette */
 .tint i:nth-child(1){background:radial-gradient(60vmax 50vmax at 15% 10%,rgba(255,170,60,.6),transparent 70%)}
