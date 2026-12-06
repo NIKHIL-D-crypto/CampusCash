@@ -950,71 +950,34 @@ dialog[open]{animation:pol-in .2s ease-out}
 @media(prefers-reduced-motion:reduce){:root[data-perf="lite"] dialog[open]{animation:none}}
 </style>
 <style id="cc-theme-fx-css">
-/* Theme-switch transition. These rules are used only while a switch is animating; colours come from the existing tokens. */
-.cc-fx{position:fixed;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;pointer-events:none;z-index:2147483000;will-change:transform}
-.cc-fx.wash{view-transition-name:cc-wash;background:radial-gradient(closest-side,transparent 52%,color-mix(in srgb,var(--lime) 24%,transparent) 80%,color-mix(in srgb,var(--ac) 20%,transparent) 90%,transparent 98%)}
-.cc-fx.shade{view-transition-name:cc-shade;background:radial-gradient(closest-side,transparent 90%,rgba(0,0,0,.2) 95.5%,transparent 100%)}
-.cc-fx.glow{view-transition-name:cc-glow;background:radial-gradient(closest-side,rgba(255,255,255,.3) 0,rgba(255,255,255,.07) 46%,rgba(255,255,255,.06) 62%,color-mix(in srgb,var(--ac) 30%,transparent) 82%,rgba(255,255,255,.62) 92.5%,rgba(255,255,255,0) 96%)}
-.cc-fx.echo{view-transition-name:cc-echo;background:radial-gradient(closest-side,transparent 86%,rgba(255,255,255,.5) 92.5%,transparent 97%)}
-.cc-fx.core{view-transition-name:cc-core;background:radial-gradient(closest-side,rgba(255,255,255,.95) 0,rgba(255,255,255,.45) 28%,color-mix(in srgb,var(--lime) 28%,transparent) 55%,transparent 100%)}
-.cc-fx.orb{background:radial-gradient(closest-side,rgba(255,255,255,.34) 0,rgba(255,255,255,.07) 46%,color-mix(in srgb,var(--ac) 30%,transparent) 82%,rgba(255,255,255,.55) 92.5%,rgba(255,255,255,0) 96%)}
+/* Theme-switch transition. Used only while a switch is animating; colours come from the existing tokens. */
+.cc-glint{position:fixed;left:0;right:0;height:18vh;pointer-events:none;z-index:2147483000}
+.cc-glint.dn{bottom:0;background:linear-gradient(to bottom,transparent,rgba(255,200,150,.16) 55%,rgba(255,238,222,.7) 97%,#fff)}
+.cc-glint.up{top:0;background:linear-gradient(to top,transparent,rgba(255,200,150,.2) 55%,rgba(255,244,224,.8) 97%,#fff)}
 
 :root.cc-vt::view-transition-group(*),:root.cc-vt::view-transition-image-pair(*){animation:none}
 :root.cc-vt::view-transition-old(*),:root.cc-vt::view-transition-new(*){animation:none;mix-blend-mode:normal}
-:root.cc-vt::view-transition-new(root){transform-origin:var(--cc-ox,50%) var(--cc-oy,50%)}
-/* While it plays: hold decorative loops and colour fades so the revealed theme shows its final colours and nothing repaints needlessly */
+/* While it plays: hold decorative loops and colour fades so the new theme shows its final colours and nothing repaints needlessly */
 :root.cc-vt *,:root.cc-vt *::before,:root.cc-vt *::after{animation-play-state:paused!important}
 :root.cc-vt :not(.theme-slider),:root.cc-vt :not(.theme-slider)::before,:root.cc-vt :not(.theme-slider)::after{transition:none!important}
 
-/* fallback (no View Transitions): short colour cross-fade while the orb expands */
+/* fallback (no View Transitions): short colour cross-fade */
 :root.cc-fade *,:root.cc-fade *::before,:root.cc-fade *::after{transition:background-color .45s ease,color .45s ease,border-color .45s ease,fill .45s ease,stroke .45s ease,box-shadow .45s ease!important}
 </style>
 <script id="cc-theme-fx">
-/* Liquid-light theme transition. Intercepts a click on the existing #theme control, plays the effect, and re-fires the
-   original click inside the transition, so the page's own handler (theme.set, localStorage, icon update) runs unchanged. */
+/* Theme transition: "Night falls" (light to dark: the dark screen drops in from the top) and "Sunrise" (dark to light: the light
+   screen rises from the bottom), with a glint on the leading edge. Only slides and fades, so it stays smooth on phones.
+   Intercepts a click on the existing #theme control, plays the effect, and re-fires the original click inside the transition,
+   so the page's own handler (theme.set, localStorage, icon update) runs unchanged. */
 (function(){
   "use strict";
   var root=document.documentElement, busy=false, passing=false;
   var reduce=window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):{matches:false};
-  var TAU=Math.PI*2, N=72, STEPS=32, SETTLE=.016;
   if(typeof root.animate!=="function") return;
 
-  // cubic-bezier easing (same maths as CSS), used to sample the whole motion so every layer follows one smooth curve
-  function bez(x1,y1,x2,y2){
-    var cx=3*x1,bx=3*(x2-x1)-cx,ax=1-cx-bx, cy=3*y1,by=3*(y2-y1)-cy,ay=1-cy-by;
-    return function(t){
-      if(t<=0) return 0; if(t>=1) return 1;
-      var u=t,x,d;
-      for(var i=0;i<8;i++){ x=((ax*u+bx)*u+cx)*u-t; if(Math.abs(x)<1e-5) break; d=(3*ax*u+2*bx)*u+cx; if(Math.abs(d)<1e-6) break; u-=x/d; }
-      u=Math.min(1,Math.max(0,u)); return ((ay*u+by)*u+cy)*u;
-    };
-  }
-  var E=bez(.4,.4,.2,1);
-
-  // Motion state at time t (0..1): radius, slight ellipse, tilt and organic wobble
-  function sample(t,R0,Rf,seed){
-    var k=Math.min(1,t*1.15);
-    return {R:R0+(Rf-R0)*E(t), ecc:.05*Math.sin(Math.PI*k), rot:seed+t*.9, ph:seed*3+t*2.6, amp:.018+.032*Math.sin(Math.PI*Math.min(1,t*1.1)), t:t};
-  }
-  function series(R0,Rf,seed,lag,steps){
-    var a=[],t,j; for(j=0;j<=steps;j++){ t=j/steps; a.push(sample(lag?Math.max(0,(t-lag)/(1-lag)):t,R0,Rf,seed)); } return a;
-  }
-  function poly(ox,oy,s,div){
-    var p=[],a,f,r,A=s.R*(1+s.ecc)/div,B=s.R*(1-s.ecc)/div;
-    for(var i=0;i<N;i++){
-      a=i/N*TAU; f=a-s.rot;
-      r=A*B/Math.sqrt(Math.pow(B*Math.cos(f),2)+Math.pow(A*Math.sin(f),2));
-      r*=1+s.amp*(.55*Math.sin(3*a+s.ph)+.45*Math.sin(5*a-1.3*s.ph+1.7));
-      p.push((ox+Math.cos(a)*r).toFixed(2)+"px "+(oy+Math.sin(a)*r).toFixed(2)+"px");
-    }
-    return "polygon("+p.join(",")+")";
-  }
-  function tf(s,base,dx,dy){
-    return (dx||dy?"translate("+dx.toFixed(1)+"px,"+dy.toFixed(1)+"px) ":"")+"rotate("+s.rot.toFixed(3)+"rad) scale("+(s.R*(1+s.ecc)/base).toFixed(3)+","+(s.R*(1-s.ecc)/base).toFixed(3)+")";
-  }
-  function layer(cls,ox,oy,first){
-    var d=document.createElement("div"); d.className="cc-fx "+cls; d.style.left=ox+"px"; d.style.top=oy+"px";
-    if(first) d.style.transform=first; document.body.appendChild(d); return d;
+  function isDark(){
+    var a=root.getAttribute("data-theme");
+    return a?a==="dark":!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
   }
 
   // Toggle icon: rotate + scale with a small spring (the emoji / knob already shows the new theme)
@@ -1028,63 +991,35 @@ dialog[open]{animation:pol-in .2s ease-out}
 
   function run(c,host){
     var flip=function(){ passing=true; try{ c.click(); }finally{ passing=false; } };
-    var lite=root.getAttribute("data-perf")==="lite";
-    var r=host.getBoundingClientRect(), ox=r.left+r.width/2, oy=r.top+r.height/2;
-    var vw=root.clientWidth, vh=window.innerHeight, cx=vw/2, cy=vh/2;
-    var far=Math.max(Math.hypot(ox,oy),Math.hypot(vw-ox,oy),Math.hypot(ox,vh-oy),Math.hypot(vw-ox,vh-oy));
-    var R0=Math.max(r.width,r.height)*.55, Rf=far*1.12, dur=lite?460:800, seed=(ox+oy)%6.28;
-    var S=series(R0,Rf,seed,0,STEPS);
+    var lite=root.getAttribute("data-perf")==="lite", toDark=!isDark(), dur=lite?220:560, g, vt;
     busy=true;
+    function done(){ if(g) g.remove(); root.classList.remove("cc-vt"); busy=false; }
 
-    if(typeof document.startViewTransition!=="function"){ fallback(); return; }
-
-    var L=[], vt;
-    function done(){ L.forEach(function(d){d.remove();}); root.classList.remove("cc-vt"); root.style.removeProperty("--cc-ox"); root.style.removeProperty("--cc-oy"); busy=false; }
-    root.style.setProperty("--cc-ox",ox.toFixed(1)+"px"); root.style.setProperty("--cc-oy",oy.toFixed(1)+"px");
+    if(typeof document.startViewTransition!=="function"){
+      root.classList.add("cc-fade"); flip(); pulse(c,host,dur);
+      setTimeout(function(){ root.classList.remove("cc-fade"); busy=false; },520);
+      return;
+    }
     root.classList.add("cc-vt");
     try{
       vt=document.startViewTransition(function(){
         flip();
-        if(!lite){
-          var W=series(R0,Rf,seed,.2,STEPS), Ec=series(R0,Rf,seed,.11,STEPS);
-          L.push(layer("wash",ox,oy,tf(W[0],93)), layer("shade",ox,oy,tf(S[0],94)), layer("glow",ox,oy,tf(S[0],93)),
-                 layer("echo",ox,oy,tf(Ec[0],93)), layer("core",ox,oy,"scale(.25)"));
-          L.W=W; L.Ec=Ec;
-        }
+        if(!lite){ g=document.createElement("div"); g.className="cc-glint "+(toDark?"dn":"up"); document.body.appendChild(g); }
       });
     }catch(e){ done(); flip(); return; }
     vt.finished.then(done,done);
     vt.ready.then(function(){
-      var lin={duration:dur,easing:"linear",fill:"both"};
-      var pe=function(n,d){ return {duration:d||dur,easing:"linear",fill:"both",pseudoElement:"::view-transition-new("+n+")"}; };
-      var sc=function(s){ return 1+(lite?0:SETTLE)*(1-E(s.t)); };
-      // 1) the reveal: organic edge; the new theme also settles in from a slight push-in (edge is compensated so it matches the rim)
-      root.animate({clipPath:S.map(function(s){return poly(ox,oy,s,sc(s));})},pe("root"));
-      if(!lite) root.animate({transform:S.map(function(s){return "scale("+sc(s).toFixed(4)+")";})},pe("root"));
+      var o=function(n){ return {duration:dur,easing:lite?"linear":"cubic-bezier(.5,0,.15,1)",fill:"both",pseudoElement:"::view-transition-"+n+"(root)"}; };
+      if(lite){ root.animate({opacity:[0,1]},o("new")); }                     // Lite Mode: plain cross-fade
+      else{
+        // the new theme slides over the old one (old drifts a little the same way for depth); the glint rides the leading edge
+        root.animate({transform:[toDark?"translateY(-100%)":"translateY(100%)","translateY(0)"]},o("new"));
+        root.animate({transform:["translateY(0)",toDark?"translateY(14%)":"translateY(-14%)"]},o("old"));
+        g.animate({opacity:[0,1,1,0],offset:[0,.12,.7,1]},{duration:dur,easing:"linear",fill:"both"});
+      }
       pulse(c,host,dur);
-      if(lite||!L.length) return;
-      // 2) light layers: all follow the same sampled curve; trailing ones lag so the edge has depth
-      var dl=Math.hypot(cx-ox,cy-oy)||1, ux=(cx-ox)/dl, uy=(cy-oy)/dl, W=L.W, Ec=L.Ec;
-      L[0].animate({transform:W.map(function(s){return tf(s,93);})},lin);
-      L[1].animate({transform:S.map(function(s){return tf(s,94,ux*s.R*.035,uy*s.R*.035);})},lin);
-      L[2].animate({transform:S.map(function(s){return tf(s,93);})},lin);
-      L[3].animate({transform:Ec.map(function(s){return tf(s,93);})},lin);
-      L[4].animate([{transform:"scale(.25)"},{transform:"scale("+Math.min(Rf*.5,far*.5)/100+")"}],{duration:dur*.6,easing:"cubic-bezier(.2,.7,.3,1)",fill:"both"});
-      root.animate({opacity:[0,.6,.5,.2,0],offset:[0,.15,.5,.8,.92]},pe("cc-wash"));
-      root.animate({opacity:[0,.7,.7,.35,0],offset:[0,.1,.5,.78,.95]},pe("cc-shade"));
-      root.animate({opacity:[0,.85,.85,.55,0],offset:[0,.07,.5,.75,.94]},pe("cc-glow"));
-      root.animate({opacity:[0,0,.55,.45,0],offset:[0,.05,.2,.55,.9]},pe("cc-echo"));
-      root.animate({opacity:[0,1,.55,0],offset:[0,.1,.3,1]},pe("cc-core",dur*.6));
     },function(){});
     setTimeout(function(){ try{ vt.skipTransition(); }catch(e){} },dur+1800);
-
-    function fallback(){
-      var orb=layer("orb",ox,oy,"scale(.1)"), a;
-      root.classList.add("cc-fade"); flip(); pulse(c,host,dur);
-      a=orb.animate([{transform:"scale(.1)",opacity:0},{transform:"scale("+(Rf*.55/100).toFixed(2)+")",opacity:.95,offset:.3},{transform:"scale("+(Rf/93).toFixed(2)+")",opacity:0}],{duration:dur,easing:"cubic-bezier(.22,.7,.28,1)",fill:"both"});
-      var end=function(){ orb.remove(); root.classList.remove("cc-fade"); busy=false; };
-      a.onfinish=end; a.oncancel=end; setTimeout(end,dur+400);
-    }
   }
 
   document.addEventListener("click",function(e){
@@ -1570,7 +1505,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>dockPlace(
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const id=dm[e.target.id]||e.target.id;if(!ccLock||id===ccLock)dockSet(id)}}),{rootMargin:"-45% 0px -54% 0px"});
 document.querySelectorAll("main section").forEach(s=>io.observe(s));
 // setup
-const VER="4.5.2";addEventListener("pageshow",e=>{if(e.persisted)location.reload()});document.querySelectorAll("[data-ver]").forEach(e=>e.textContent="v"+VER);
+const VER="4.6.0";addEventListener("pageshow",e=>{if(e.persisted)location.reload()});document.querySelectorAll("[data-ver]").forEach(e=>e.textContent="v"+VER);
 $("expCat").innerHTML=CATS.map(c=>`<option>${esc(c[0])}</option>`).join("");
 $("incDate").value=$("expDate").value=T.today;
 const ti=()=>{const d=theme.isDark();$("theme").checked=!d;$("theme").setAttribute("aria-label",d?"Use light theme":"Use dark theme")};ti();
