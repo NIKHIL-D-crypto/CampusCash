@@ -801,9 +801,13 @@ h3{letter-spacing:-.018em}
 .bg i:nth-child(3){background:radial-gradient(closest-side,var(--b3),transparent 72%)}
 
 /* ---- glass: one blurred layer per surface, never nested ---- */
-.g{border-radius:26px;-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);background-image:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,0) 55%);box-shadow:var(--sh),inset 0 1px 0 var(--gb)}
-:root[data-theme="dark"] .g{background-image:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0) 55%)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .g{background-image:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0) 55%)}}
+.g{border-radius:26px;-webkit-backdrop-filter:blur(2px) saturate(170%) brightness(1.04);backdrop-filter:blur(2px) saturate(170%) brightness(1.04);background-image:linear-gradient(135deg,rgba(255,255,255,.26),rgba(255,255,255,0) 34%,rgba(255,255,255,0) 66%,rgba(255,255,255,.10));box-shadow:var(--sh),inset 1px 1px 0 var(--gb),inset 1px 1px 0 rgba(255,255,255,.55),inset -1px -1px 0 rgba(255,255,255,.3),inset 0 0 14px rgba(255,255,255,.07)}
+/* Liquid Glass: clear glass + bright specular rim. Floating bars blur a bit more so content scrolling under them stays readable. */
+.top.g,.dock.g,.more.g,.toast.g{-webkit-backdrop-filter:blur(3px) saturate(175%) brightness(1.04);backdrop-filter:blur(3px) saturate(175%) brightness(1.04)}
+/* Edge refraction (the lens in the iOS demo): Chromium only. Safari/Firefox ignore SVG filters in backdrop-filter and keep the clear-glass look. */
+:root.cc-lens:not([data-perf="lite"]) :is(.top,.dock,.more).g{-webkit-backdrop-filter:url(#cc-lens) blur(1px) saturate(175%) brightness(1.04);backdrop-filter:url(#cc-lens) blur(1px) saturate(175%) brightness(1.04)}
+:root[data-theme="dark"] .g{background-image:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,0) 34%,rgba(255,255,255,0) 66%,rgba(255,255,255,.04))}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .g{background-image:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,0) 34%,rgba(255,255,255,0) 66%,rgba(255,255,255,.04))}}
 .card .g,.card .stat{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1px 0 var(--gb),0 1px 2px rgba(14,50,32,.05)}
 .stat{border-radius:20px}
 .card{padding:22px}
@@ -946,71 +950,34 @@ dialog[open]{animation:pol-in .2s ease-out}
 @media(prefers-reduced-motion:reduce){:root[data-perf="lite"] dialog[open]{animation:none}}
 </style>
 <style id="cc-theme-fx-css">
-/* Theme-switch transition. These rules are used only while a switch is animating; colours come from the existing tokens. */
-.cc-fx{position:fixed;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;pointer-events:none;z-index:2147483000;will-change:transform}
-.cc-fx.wash{view-transition-name:cc-wash;background:radial-gradient(closest-side,transparent 52%,color-mix(in srgb,var(--lime) 24%,transparent) 80%,color-mix(in srgb,var(--ac) 20%,transparent) 90%,transparent 98%)}
-.cc-fx.shade{view-transition-name:cc-shade;background:radial-gradient(closest-side,transparent 90%,rgba(0,0,0,.2) 95.5%,transparent 100%)}
-.cc-fx.glow{view-transition-name:cc-glow;background:radial-gradient(closest-side,rgba(255,255,255,.3) 0,rgba(255,255,255,.07) 46%,rgba(255,255,255,.06) 62%,color-mix(in srgb,var(--ac) 30%,transparent) 82%,rgba(255,255,255,.62) 92.5%,rgba(255,255,255,0) 96%)}
-.cc-fx.echo{view-transition-name:cc-echo;background:radial-gradient(closest-side,transparent 86%,rgba(255,255,255,.5) 92.5%,transparent 97%)}
-.cc-fx.core{view-transition-name:cc-core;background:radial-gradient(closest-side,rgba(255,255,255,.95) 0,rgba(255,255,255,.45) 28%,color-mix(in srgb,var(--lime) 28%,transparent) 55%,transparent 100%)}
-.cc-fx.orb{background:radial-gradient(closest-side,rgba(255,255,255,.34) 0,rgba(255,255,255,.07) 46%,color-mix(in srgb,var(--ac) 30%,transparent) 82%,rgba(255,255,255,.55) 92.5%,rgba(255,255,255,0) 96%)}
+/* Theme-switch transition. Used only while a switch is animating; colours come from the existing tokens. */
+.cc-glint{position:fixed;left:0;right:0;height:18vh;pointer-events:none;z-index:2147483000}
+.cc-glint.dn{bottom:0;background:linear-gradient(to bottom,transparent,rgba(255,200,150,.16) 55%,rgba(255,238,222,.7) 97%,#fff)}
+.cc-glint.up{top:0;background:linear-gradient(to top,transparent,rgba(255,200,150,.2) 55%,rgba(255,244,224,.8) 97%,#fff)}
 
 :root.cc-vt::view-transition-group(*),:root.cc-vt::view-transition-image-pair(*){animation:none}
 :root.cc-vt::view-transition-old(*),:root.cc-vt::view-transition-new(*){animation:none;mix-blend-mode:normal}
-:root.cc-vt::view-transition-new(root){transform-origin:var(--cc-ox,50%) var(--cc-oy,50%)}
-/* While it plays: hold decorative loops and colour fades so the revealed theme shows its final colours and nothing repaints needlessly */
+/* While it plays: hold decorative loops and colour fades so the new theme shows its final colours and nothing repaints needlessly */
 :root.cc-vt *,:root.cc-vt *::before,:root.cc-vt *::after{animation-play-state:paused!important}
 :root.cc-vt :not(.theme-slider),:root.cc-vt :not(.theme-slider)::before,:root.cc-vt :not(.theme-slider)::after{transition:none!important}
 
-/* fallback (no View Transitions): short colour cross-fade while the orb expands */
+/* fallback (no View Transitions): short colour cross-fade */
 :root.cc-fade *,:root.cc-fade *::before,:root.cc-fade *::after{transition:background-color .45s ease,color .45s ease,border-color .45s ease,fill .45s ease,stroke .45s ease,box-shadow .45s ease!important}
 </style>
 <script id="cc-theme-fx">
-/* Liquid-light theme transition. Intercepts a click on the existing #theme control, plays the effect, and re-fires the
-   original click inside the transition, so the page's own handler (theme.set, localStorage, icon update) runs unchanged. */
+/* Theme transition: "Night falls" (light to dark: the dark screen drops in from the top) and "Sunrise" (dark to light: the light
+   screen rises from the bottom), with a glint on the leading edge. Only slides and fades, so it stays smooth on phones.
+   Intercepts a click on the existing #theme control, plays the effect, and re-fires the original click inside the transition,
+   so the page's own handler (theme.set, localStorage, icon update) runs unchanged. */
 (function(){
   "use strict";
   var root=document.documentElement, busy=false, passing=false;
   var reduce=window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):{matches:false};
-  var TAU=Math.PI*2, N=72, STEPS=32, SETTLE=.016;
   if(typeof root.animate!=="function") return;
 
-  // cubic-bezier easing (same maths as CSS), used to sample the whole motion so every layer follows one smooth curve
-  function bez(x1,y1,x2,y2){
-    var cx=3*x1,bx=3*(x2-x1)-cx,ax=1-cx-bx, cy=3*y1,by=3*(y2-y1)-cy,ay=1-cy-by;
-    return function(t){
-      if(t<=0) return 0; if(t>=1) return 1;
-      var u=t,x,d;
-      for(var i=0;i<8;i++){ x=((ax*u+bx)*u+cx)*u-t; if(Math.abs(x)<1e-5) break; d=(3*ax*u+2*bx)*u+cx; if(Math.abs(d)<1e-6) break; u-=x/d; }
-      u=Math.min(1,Math.max(0,u)); return ((ay*u+by)*u+cy)*u;
-    };
-  }
-  var E=bez(.4,.4,.2,1);
-
-  // Motion state at time t (0..1): radius, slight ellipse, tilt and organic wobble
-  function sample(t,R0,Rf,seed){
-    var k=Math.min(1,t*1.15);
-    return {R:R0+(Rf-R0)*E(t), ecc:.05*Math.sin(Math.PI*k), rot:seed+t*.9, ph:seed*3+t*2.6, amp:.018+.032*Math.sin(Math.PI*Math.min(1,t*1.1)), t:t};
-  }
-  function series(R0,Rf,seed,lag,steps){
-    var a=[],t,j; for(j=0;j<=steps;j++){ t=j/steps; a.push(sample(lag?Math.max(0,(t-lag)/(1-lag)):t,R0,Rf,seed)); } return a;
-  }
-  function poly(ox,oy,s,div){
-    var p=[],a,f,r,A=s.R*(1+s.ecc)/div,B=s.R*(1-s.ecc)/div;
-    for(var i=0;i<N;i++){
-      a=i/N*TAU; f=a-s.rot;
-      r=A*B/Math.sqrt(Math.pow(B*Math.cos(f),2)+Math.pow(A*Math.sin(f),2));
-      r*=1+s.amp*(.55*Math.sin(3*a+s.ph)+.45*Math.sin(5*a-1.3*s.ph+1.7));
-      p.push((ox+Math.cos(a)*r).toFixed(2)+"px "+(oy+Math.sin(a)*r).toFixed(2)+"px");
-    }
-    return "polygon("+p.join(",")+")";
-  }
-  function tf(s,base,dx,dy){
-    return (dx||dy?"translate("+dx.toFixed(1)+"px,"+dy.toFixed(1)+"px) ":"")+"rotate("+s.rot.toFixed(3)+"rad) scale("+(s.R*(1+s.ecc)/base).toFixed(3)+","+(s.R*(1-s.ecc)/base).toFixed(3)+")";
-  }
-  function layer(cls,ox,oy,first){
-    var d=document.createElement("div"); d.className="cc-fx "+cls; d.style.left=ox+"px"; d.style.top=oy+"px";
-    if(first) d.style.transform=first; document.body.appendChild(d); return d;
+  function isDark(){
+    var a=root.getAttribute("data-theme");
+    return a?a==="dark":!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
   }
 
   // Toggle icon: rotate + scale with a small spring (the emoji / knob already shows the new theme)
@@ -1024,63 +991,35 @@ dialog[open]{animation:pol-in .2s ease-out}
 
   function run(c,host){
     var flip=function(){ passing=true; try{ c.click(); }finally{ passing=false; } };
-    var lite=root.getAttribute("data-perf")==="lite";
-    var r=host.getBoundingClientRect(), ox=r.left+r.width/2, oy=r.top+r.height/2;
-    var vw=root.clientWidth, vh=window.innerHeight, cx=vw/2, cy=vh/2;
-    var far=Math.max(Math.hypot(ox,oy),Math.hypot(vw-ox,oy),Math.hypot(ox,vh-oy),Math.hypot(vw-ox,vh-oy));
-    var R0=Math.max(r.width,r.height)*.55, Rf=far*1.12, dur=lite?460:800, seed=(ox+oy)%6.28;
-    var S=series(R0,Rf,seed,0,STEPS);
+    var lite=root.getAttribute("data-perf")==="lite", toDark=!isDark(), dur=lite?220:560, g, vt;
     busy=true;
+    function done(){ if(g) g.remove(); root.classList.remove("cc-vt"); busy=false; }
 
-    if(typeof document.startViewTransition!=="function"){ fallback(); return; }
-
-    var L=[], vt;
-    function done(){ L.forEach(function(d){d.remove();}); root.classList.remove("cc-vt"); root.style.removeProperty("--cc-ox"); root.style.removeProperty("--cc-oy"); busy=false; }
-    root.style.setProperty("--cc-ox",ox.toFixed(1)+"px"); root.style.setProperty("--cc-oy",oy.toFixed(1)+"px");
+    if(typeof document.startViewTransition!=="function"){
+      root.classList.add("cc-fade"); flip(); pulse(c,host,dur);
+      setTimeout(function(){ root.classList.remove("cc-fade"); busy=false; },520);
+      return;
+    }
     root.classList.add("cc-vt");
     try{
       vt=document.startViewTransition(function(){
         flip();
-        if(!lite){
-          var W=series(R0,Rf,seed,.2,STEPS), Ec=series(R0,Rf,seed,.11,STEPS);
-          L.push(layer("wash",ox,oy,tf(W[0],93)), layer("shade",ox,oy,tf(S[0],94)), layer("glow",ox,oy,tf(S[0],93)),
-                 layer("echo",ox,oy,tf(Ec[0],93)), layer("core",ox,oy,"scale(.25)"));
-          L.W=W; L.Ec=Ec;
-        }
+        if(!lite){ g=document.createElement("div"); g.className="cc-glint "+(toDark?"dn":"up"); document.body.appendChild(g); }
       });
     }catch(e){ done(); flip(); return; }
     vt.finished.then(done,done);
     vt.ready.then(function(){
-      var lin={duration:dur,easing:"linear",fill:"both"};
-      var pe=function(n,d){ return {duration:d||dur,easing:"linear",fill:"both",pseudoElement:"::view-transition-new("+n+")"}; };
-      var sc=function(s){ return 1+(lite?0:SETTLE)*(1-E(s.t)); };
-      // 1) the reveal: organic edge; the new theme also settles in from a slight push-in (edge is compensated so it matches the rim)
-      root.animate({clipPath:S.map(function(s){return poly(ox,oy,s,sc(s));})},pe("root"));
-      if(!lite) root.animate({transform:S.map(function(s){return "scale("+sc(s).toFixed(4)+")";})},pe("root"));
+      var o=function(n){ return {duration:dur,easing:lite?"linear":"cubic-bezier(.5,0,.15,1)",fill:"both",pseudoElement:"::view-transition-"+n+"(root)"}; };
+      if(lite){ root.animate({opacity:[0,1]},o("new")); }                     // Lite Mode: plain cross-fade
+      else{
+        // the new theme slides over the old one (old drifts a little the same way for depth); the glint rides the leading edge
+        root.animate({transform:[toDark?"translateY(-100%)":"translateY(100%)","translateY(0)"]},o("new"));
+        root.animate({transform:["translateY(0)",toDark?"translateY(14%)":"translateY(-14%)"]},o("old"));
+        g.animate({opacity:[0,1,1,0],offset:[0,.12,.7,1]},{duration:dur,easing:"linear",fill:"both"});
+      }
       pulse(c,host,dur);
-      if(lite||!L.length) return;
-      // 2) light layers: all follow the same sampled curve; trailing ones lag so the edge has depth
-      var dl=Math.hypot(cx-ox,cy-oy)||1, ux=(cx-ox)/dl, uy=(cy-oy)/dl, W=L.W, Ec=L.Ec;
-      L[0].animate({transform:W.map(function(s){return tf(s,93);})},lin);
-      L[1].animate({transform:S.map(function(s){return tf(s,94,ux*s.R*.035,uy*s.R*.035);})},lin);
-      L[2].animate({transform:S.map(function(s){return tf(s,93);})},lin);
-      L[3].animate({transform:Ec.map(function(s){return tf(s,93);})},lin);
-      L[4].animate([{transform:"scale(.25)"},{transform:"scale("+Math.min(Rf*.5,far*.5)/100+")"}],{duration:dur*.6,easing:"cubic-bezier(.2,.7,.3,1)",fill:"both"});
-      root.animate({opacity:[0,.6,.5,.2,0],offset:[0,.15,.5,.8,.92]},pe("cc-wash"));
-      root.animate({opacity:[0,.7,.7,.35,0],offset:[0,.1,.5,.78,.95]},pe("cc-shade"));
-      root.animate({opacity:[0,.85,.85,.55,0],offset:[0,.07,.5,.75,.94]},pe("cc-glow"));
-      root.animate({opacity:[0,0,.55,.45,0],offset:[0,.05,.2,.55,.9]},pe("cc-echo"));
-      root.animate({opacity:[0,1,.55,0],offset:[0,.1,.3,1]},pe("cc-core",dur*.6));
     },function(){});
     setTimeout(function(){ try{ vt.skipTransition(); }catch(e){} },dur+1800);
-
-    function fallback(){
-      var orb=layer("orb",ox,oy,"scale(.1)"), a;
-      root.classList.add("cc-fade"); flip(); pulse(c,host,dur);
-      a=orb.animate([{transform:"scale(.1)",opacity:0},{transform:"scale("+(Rf*.55/100).toFixed(2)+")",opacity:.95,offset:.3},{transform:"scale("+(Rf/93).toFixed(2)+")",opacity:0}],{duration:dur,easing:"cubic-bezier(.22,.7,.28,1)",fill:"both"});
-      var end=function(){ orb.remove(); root.classList.remove("cc-fade"); busy=false; };
-      a.onfinish=end; a.oncancel=end; setTimeout(end,dur+400);
-    }
   }
 
   document.addEventListener("click",function(e){
@@ -1106,7 +1045,7 @@ dialog[open]{animation:pol-in .2s ease-out}
 :root {
   --bg:#F6ECE1; --ink:#2A0F1F; --mu:#6B4D5F; --ac:#B8460E; --ac2:#E0711F; --bt:#FFF7EC;
   --lime:#FFC04D; --co:#C71F4B;
-  --gl:rgba(255,250,244,.60); --gb:rgba(255,255,255,.72); --fi:rgba(122,40,80,.085);
+  --gl:rgba(255,250,244,.28); --gb:rgba(255,255,255,.72); --fi:rgba(122,40,80,.085);
   --sh:0 1px 2px rgba(80,20,50,.07),0 18px 40px -16px rgba(130,30,70,.32);
   --g1a:#B8460E; --g1b:#E0711F; --g2a:#C71F4B; --g2b:#D9730D; --g3a:#C0407E; --g3b:#D9640D;
   --pol-tint:rgba(184,70,14,.10); --pol-glow:rgba(184,70,14,.30); --pol-dlg:rgba(255,250,244,.96);
@@ -1120,7 +1059,7 @@ dialog[open]{animation:pol-in .2s ease-out}
 :root[data-theme="dark"] {
   --bg:#150711; --ink:#FBEEE6; --mu:#CDB0BF; --ac:#FFB43B; --ac2:#FFD98A; --bt:#2B1300;
   --lime:#FFC857; --co:#FF7A6B;
-  --gl:rgba(88,30,62,.46); --gb:rgba(255,205,232,.17); --fi:rgba(255,225,240,.075);
+  --gl:rgba(88,30,62,.22); --gb:rgba(255,205,232,.17); --fi:rgba(255,225,240,.075);
   --sh:0 1px 2px rgba(0,0,0,.45),0 20px 44px -16px rgba(0,0,0,.72);
   --g1a:#FFB43B; --g1b:#FF8A5B; --g2a:#FF7A6B; --g2b:#FFC857; --g3a:#FF8FB8; --g3b:#FFDC8A;
   --pol-tint:rgba(255,180,59,.15); --pol-glow:rgba(255,180,59,.30); --pol-dlg:rgba(38,12,30,.97);
@@ -1133,7 +1072,7 @@ dialog[open]{animation:pol-in .2s ease-out}
   :root:not([data-theme="light"]) {
     --bg:#150711; --ink:#FBEEE6; --mu:#CDB0BF; --ac:#FFB43B; --ac2:#FFD98A; --bt:#2B1300;
   --lime:#FFC857; --co:#FF7A6B;
-  --gl:rgba(88,30,62,.46); --gb:rgba(255,205,232,.17); --fi:rgba(255,225,240,.075);
+  --gl:rgba(88,30,62,.22); --gb:rgba(255,205,232,.17); --fi:rgba(255,225,240,.075);
   --sh:0 1px 2px rgba(0,0,0,.45),0 20px 44px -16px rgba(0,0,0,.72);
   --g1a:#FFB43B; --g1b:#FF8A5B; --g2a:#FF7A6B; --g2b:#FFC857; --g3a:#FF8FB8; --g3b:#FFDC8A;
   --pol-tint:rgba(255,180,59,.15); --pol-glow:rgba(255,180,59,.30); --pol-dlg:rgba(38,12,30,.97);
@@ -1170,6 +1109,13 @@ body::before {
       linear-gradient(160deg,#1E0818 0%,#150711 55%,#0E040B 100%);
   }
 }
+/* ---- photo backgrounds: sky photo for light, night-garden photo for dark (scrim keeps text readable) ---- */
+/* No jump on scroll reversal: phone browsers resize a fixed inset:0 layer when the address bar slides in/out, which re-crops the photo.
+   A fixed height (the large viewport) keeps the crop still; its own GPU layer keeps scrolling smooth. */
+body::before{bottom:auto;height:100vh;height:100lvh;transform:translateZ(0);will-change:transform}
+body::before{background:linear-gradient(rgba(255,252,247,.12),rgba(255,252,247,.12)),url(bg-light.webp) center 72%/cover no-repeat}
+:root[data-theme="dark"] body::before{background:linear-gradient(rgba(8,5,10,.38),rgba(8,5,10,.38)),url(bg-dark.webp) center 55%/cover no-repeat}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body::before{background:linear-gradient(rgba(8,5,10,.38),rgba(8,5,10,.38)),url(bg-dark.webp) center 55%/cover no-repeat}}
 .bg { display:none; }
 /* overview story tints, recoloured to the palette */
 .tint i:nth-child(1){background:radial-gradient(60vmax 50vmax at 15% 10%,rgba(255,170,60,.6),transparent 70%)}
@@ -1201,7 +1147,7 @@ body::before {
 /* ===== Glass sliding segmented control (Job/Family/Other, All/Income/Spending, card action) =====
    A glass track with a spring-loaded glider that slides under the selected option. Index is driven by --i, count by --n. */
 .seg{position:relative;isolation:isolate;overflow:hidden;--i:0;--n:3;
-  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
   box-shadow:inset 1px 1px 4px var(--gb),inset -1px -1px 6px rgba(40,10,30,.2),0 4px 12px rgba(40,10,30,.14)}
 .seg button{position:relative;z-index:1;flex:1 1 0;min-width:0;background:none;letter-spacing:.3px;
   transition:color .3s ease-in-out;-webkit-tap-highlight-color:transparent}
@@ -1287,9 +1233,42 @@ body::before {
 #leg .i{width:1.05em;height:1.05em;color:var(--mu);margin-right:.2em}
 .safe .i{margin-right:.25em;color:var(--ac)}
 </style>
-<script src="https://cdn.counter.dev/script.js" data-id="1b0629c2-f989-4c65-9f2d-560270563cd3" data-utcoffset="6"></script>
+<style id="cc-welcome-css">
+/* Launch splash: pure CSS (fades itself out even if scripts fail). Plum matches the manifest background_color so the phone's own launch screen flows straight into it. */
+#cc-splash{position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#6B1A42;color:#fff;animation:sp-out .45s ease 1.35s forwards}
+#cc-splash .sp-glow{position:absolute;inset:0;opacity:0;background:radial-gradient(60% 42% at 20% 6%,rgba(232,140,60,.5),transparent 70%),radial-gradient(75% 50% at 90% 100%,rgba(190,50,110,.6),transparent 70%);animation:sp-fade .9s ease .1s forwards}
+#cc-splash .sp-tile{position:relative;width:104px;height:104px;border-radius:31px;display:grid;place-items:center;margin-bottom:10px;background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.04));box-shadow:inset 1px 1px 0 rgba(255,255,255,.55),inset -1px -1px 0 rgba(255,255,255,.2),0 22px 44px -16px rgba(0,0,0,.6);opacity:0;transform:scale(.84);animation:sp-pop .75s cubic-bezier(.2,.9,.25,1.1) .08s forwards}
+#cc-splash .sp-tile span{font-size:64px;font-weight:800;line-height:1;background:linear-gradient(#ffe38f,#ffb347);-webkit-background-clip:text;background-clip:text;color:transparent}
+#cc-splash .sp-name{position:relative;font-size:27px;font-weight:800;letter-spacing:-.02em;opacity:0;transform:translateY(8px);animation:sp-up .6s ease .4s forwards}
+#cc-splash .sp-tag{position:relative;font-size:14.5px;opacity:0;color:rgba(255,236,214,.82);animation:sp-up .6s ease .55s forwards}
+@keyframes sp-pop{to{opacity:1;transform:scale(1)}}
+@keyframes sp-up{to{opacity:1;transform:none}}
+@keyframes sp-fade{to{opacity:1}}
+@keyframes sp-out{to{opacity:0;visibility:hidden}}
+:root[data-perf="lite"] #cc-splash{animation-delay:.7s;animation-duration:.25s}
+:root[data-perf="lite"] #cc-splash *{animation:none!important;opacity:1!important;transform:none!important}
+@media(prefers-reduced-motion:reduce){#cc-splash{animation-delay:.7s}#cc-splash *{animation:none!important;opacity:1!important;transform:none!important}}
+
+/* First-run welcome card (a normal glass dialog) */
+#welcome .w-in{padding:28px 22px 22px;text-align:center;outline:none}
+#welcome .mark{width:72px;height:72px;margin:0 auto 14px;border-radius:22px;font-size:42px}
+#welcome h2{margin:0 0 6px;font-size:23px;letter-spacing:-.02em}
+#welcome .w-sub{margin:0 0 18px;opacity:.78}
+#welcome ol{list-style:none;margin:0;padding:0;display:grid;gap:13px;text-align:left}
+#welcome li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;font-size:15.5px;line-height:1.3;font-weight:650}
+#welcome li b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--bt);font-size:14px}
+#welcome li small{display:block;font-weight:400;font-size:13.5px;opacity:.75;margin-top:2px}
+#welcome .acts{justify-content:center;margin-top:20px}
+#welcome .acts .btn{flex:1}
+#welcome .acts .btn:first-child{flex:1 1 100%}
+</style>
 </head>
-<body><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false"><symbol id="i-food" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></symbol><symbol id="i-bus" viewBox="0 0 24 24"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-ticket" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></symbol><symbol id="i-dots" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></symbol><symbol id="i-briefcase" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M6 20v-8"/><path d="M12 20V5"/><path d="M18 20v-5"/></symbol><symbol id="i-card" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-unlock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol><symbol id="i-user-x" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5"/><path d="m22 8-5 5"/></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="m2 2 20 20"/></symbol><symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol><symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="m2 2 20 20"/><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"/><path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol><symbol id="i-sprout" viewBox="0 0 24 24"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol><symbol id="i-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol></svg>
+<body>
+<div id="cc-splash" aria-hidden="true"><div class="sp-glow"></div><div class="sp-tile"><span>₹</span></div><div class="sp-name">CampusCash</div><div class="sp-tag">Know where your money goes</div></div>
+<script>(function(){var s=document.getElementById("cc-splash");try{if(sessionStorage.getItem("cc-sp")){s.remove();return}sessionStorage.setItem("cc-sp","1")}catch(e){}
+var m=document.createElement("meta");m.name="theme-color";m.content="#6B1A42";document.head.prepend(m);   /* status bar matches the splash, then returns to the theme colour */
+setTimeout(function(){m.remove()},1400);setTimeout(function(){s.remove()},2000)})()</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="cc-lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><defs><linearGradient id='g' x2='1' y2='0'><stop offset='0' stop-color='rgb(220,128,128)'/><stop offset='0.1' stop-color='rgb(128,128,128)'/><stop offset='0.9' stop-color='rgb(128,128,128)'/><stop offset='1' stop-color='rgb(36,128,128)'/></linearGradient></defs><rect width='100' height='100' fill='url(%23g)'/></svg>" preserveAspectRatio="none" result="mx"/><feDisplacementMap in="SourceGraphic" in2="mx" scale="56" xChannelSelector="R" yChannelSelector="B" result="a"/><feImage href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><defs><linearGradient id='g' x2='0' y2='1'><stop offset='0' stop-color='rgb(128,220,128)'/><stop offset='0.18' stop-color='rgb(128,128,128)'/><stop offset='0.8200000000000001' stop-color='rgb(128,128,128)'/><stop offset='1' stop-color='rgb(128,36,128)'/></linearGradient></defs><rect width='100' height='100' fill='url(%23g)'/></svg>" preserveAspectRatio="none" result="my"/><feDisplacementMap in="a" in2="my" scale="56" xChannelSelector="B" yChannelSelector="G"/></filter></svg><script>/Chrome\//.test(navigator.userAgent)&&document.documentElement.classList.add("cc-lens")</script><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false"><symbol id="i-food" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></symbol><symbol id="i-bus" viewBox="0 0 24 24"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-ticket" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></symbol><symbol id="i-dots" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></symbol><symbol id="i-briefcase" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M6 20v-8"/><path d="M12 20V5"/><path d="M18 20v-5"/></symbol><symbol id="i-card" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-unlock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol><symbol id="i-user-x" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5"/><path d="m22 8-5 5"/></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="m2 2 20 20"/></symbol><symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol><symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="m2 2 20 20"/><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"/><path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol><symbol id="i-sprout" viewBox="0 0 24 24"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol><symbol id="i-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol></svg>
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <header class="top g">
@@ -1356,7 +1335,7 @@ body::before {
 </div></section>
 
 <section class="s" id="activity"><div class="w">
-  <div class="head"><h2>Activity</h2></div>
+  <div class="head" style="display:flex;justify-content:space-between;align-items:center;gap:var(--sp-10)"><h2>Activity</h2><select class="pill" id="month2" aria-label="Choose month for activity"></select></div>
   <div class="card g">
     <div class="seg" id="filt" role="group" aria-label="Filter activity" style="max-width:var(--sp-340);--n:3"><button type="button" class="on" data-v="all">All</button><button type="button" data-v="i">Income</button><button type="button" data-v="e">Spending</button><div class="glider" aria-hidden="true"></div></div>
     <div class="srch"><input id="q" type="search" maxlength="60" placeholder="Search entries" aria-label="Search entries"><div class="row"><select id="srt" aria-label="Sort entries"><option value="n">Newest first</option><option value="o">Oldest first</option><option value="h">Highest amount</option><option value="l">Lowest amount</option></select><select id="fc" aria-label="Filter by category"><option value="">All categories</option></select></div></div>
@@ -1456,7 +1435,7 @@ const months=()=>{const s=new Set([T.month,month]);S.inc.concat(S.exp).forEach(x
 
 function render(){
   C=calc(month);const c=C,cats=catTotals(c.ee),LN=lines(c);
-  $("month").innerHTML=months().map(k=>`<option value="${k}"${k===month?" selected":""}>${ml(k)}</option>`).join("");
+  $("month").innerHTML=months().map(k=>`<option value="${k}"${k===month?" selected":""}>${ml(k)}</option>`).join("");$("month2").innerHTML=$("month").innerHTML;
   const n=c.ie.length+c.ee.length;
   $("dLab").textContent=`Left to spend, ${ml(month)}`;cuNum("dBal",c.bal,"auto");$("dBal").classList.toggle("neg",c.bal<0);
   const sub=$("dSub");sub.textContent="";
@@ -1559,15 +1538,15 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>dockPlace(
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const id=dm[e.target.id]||e.target.id;if(!ccLock||id===ccLock)dockSet(id)}}),{rootMargin:"-45% 0px -54% 0px"});
 document.querySelectorAll("main section").forEach(s=>io.observe(s));
 // setup
-const VER="4.2.1";addEventListener("pageshow",e=>{if(e.persisted)location.reload()});document.querySelectorAll("[data-ver]").forEach(e=>e.textContent="v"+VER);
+const VER="4.7.0";addEventListener("pageshow",e=>{if(e.persisted)location.reload()});document.querySelectorAll("[data-ver]").forEach(e=>e.textContent="v"+VER);
 $("expCat").innerHTML=CATS.map(c=>`<option>${esc(c[0])}</option>`).join("");
 $("incDate").value=$("expDate").value=T.today;
 const ti=()=>{const d=theme.isDark();$("theme").checked=!d;$("theme").setAttribute("aria-label",d?"Use light theme":"Use dark theme")};ti();
 $("theme").onchange=()=>{theme.set($("theme").checked?"light":"dark");ti()};
-$("month").onchange=e=>{month=e.target.value;noFlash=true;render();noFlash=false};
+$("month").onchange=$("month2").onchange=e=>{month=e.target.value;noFlash=true;render();noFlash=false};
 const seg=(id,fn)=>{const g=$(id);g.onclick=e=>{const b=e.target.closest("button");if(!b)return;const bs=[...g.querySelectorAll("button")];bs.forEach(x=>x.classList.toggle("on",x===b));g.style.setProperty("--i",bs.indexOf(b));fn(b.dataset.v)}};
 seg("srcSeg",v=>src=v);seg("filt",v=>{filt=v;list()});
-const jump=d=>{month=d.slice(0,7);$("month").value=month};
+const jump=d=>{month=d.slice(0,7);$("month").value=$("month2").value=month};
 $("incForm").onsubmit=e=>{e.preventDefault();const amount=+$("incAmt").value,date=$("incDate").value;if(!(amount>0)||!date)return;
   const nid=uid();S.inc.push({id:nid,name:$("incName").value.trim()||src+" income",source:src,amount,date});const ok=save();jump(date);e.target.reset();$("incDate").value=T.today;fresh=nid;render();fresh=null;if(ok){okPop(e.target);buzz(14);toast(`Added ${money(amount)} income`)}};
 $("expForm").onsubmit=e=>{e.preventDefault();const amount=+$("expAmt").value,date=$("expDate").value,name=$("expName").value.trim();if(!(amount>0)||!date||!name)return;
@@ -1632,5 +1611,27 @@ if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol)){addEventLis
   document.addEventListener("change",e=>{if(e.target.matches&&e.target.matches("input[type=checkbox]"))window.ccBuzz(8)});
 })();
 </script>
+<dialog class="g" id="welcome" aria-labelledby="wTitle"><div class="w-in" tabindex="-1" autofocus>
+  <div class="mark" aria-hidden="true">₹</div>
+  <h2 id="wTitle">Welcome to CampusCash</h2>
+  <p class="w-sub">Pocket money, tracked in a minute.</p>
+  <ol>
+    <li><b>1</b><span>Add what comes in<small>Pocket money, a job or family help.</small></span></li>
+    <li><b>2</b><span>Log what goes out<small>One quick tap each time you spend.</small></span></li>
+    <li><b>3</b><span>Watch Left to spend<small>It shows what is safe to spend this month.</small></span></li>
+  </ol>
+  <div class="acts"><button class="btn" type="button" id="wGo">Add my first income</button><button class="btn alt" type="button" id="wDemo">Try sample data</button><button class="btn alt" type="button" id="wSkip">Skip</button></div>
+</div></dialog>
+<script>(function(){
+  var K="cc-welcome-v1",d=document.getElementById("welcome"),demo=document.getElementById("demo");
+  if(!d||!demo||typeof d.showModal!=="function") return;
+  try{ if(localStorage.getItem(K)) return; }catch(e){ return; }
+  if(demo.hidden){ try{ localStorage.setItem(K,"1"); }catch(e){} return; }      // already has entries: never show
+  d.addEventListener("close",function(){ try{ localStorage.setItem(K,"1"); }catch(e){} });
+  document.getElementById("wGo").onclick=function(){ d.close(); var b=document.querySelector('[data-q="inc"]'); if(b) b.click(); };
+  document.getElementById("wDemo").onclick=function(){ d.close(); demo.click(); };
+  document.getElementById("wSkip").onclick=function(){ d.close(); };
+  setTimeout(function(){ if(!d.open) d.showModal(); }, document.getElementById("cc-splash")?1750:350);   // after the splash fades
+})();</script>
 </body>
 </html>

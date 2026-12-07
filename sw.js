@@ -1,10 +1,10 @@
 /* CampusCash service worker: makes the app installable and usable offline.
    It only ever caches this app's own files (same folder). Your financial data lives in localStorage and is never
    touched by the worker. To ship an update, change CACHE below (e.g. v2) so devices fetch the new files. */
-const CACHE = "campuscash-shell-v14";
+const CACHE = "campuscash-shell-v19";
 const SHELL = [
   "./", "index.html", "overview.html", "wallet.html", "404.html",
-  "manifest.webmanifest",
+  "manifest.webmanifest", "bg-light.webp", "bg-dark.webp",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png"
 ];
 
